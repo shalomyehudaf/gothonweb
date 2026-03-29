@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Gothons From Planet Percal #25{% endblock %}
+{% block content %}
+    <div class="game-container"> {# Wrap everything in a container #}
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+                <!--ul class="flash-messages"-->
+        {# --- Display Flashed Messages --- #}
+        <ul class=flashes>
+        {% for message in messages %}
+        <li>{{ message }}</li>
+        {% endfor %}
+        </ul>
+        {% endif %}
+        {% endwith %}
+
+        <h1>{{ scene.__class__.__name__.replace('_', ' ') }}</h1> {# Replace underscores in title #}
+
+        <pre>{{ scene.description }}</pre> {# Display the scene's description #}
+
+        {% if scene.options %} {# Only show form if there are options/actions #}
+            <div class="options">
+                <form action="{{ url_for('game') }}" method="post">
+                    {# --- Determine input type based on scene --- #}
+                    {% set needs_text_input = false %}
+                    {% set input_label = "Action:" %}
+                    {% set input_pattern = "" %}
+                    {% set input_maxlength = "" %}
+                    {% set input_mode = "text" %}
+                    {% set input_title = "" %}
+
+                    {% if scene.__class__.__name__ == 'LaserWeaponArmory' %}
+                        {% set needs_text_input = true %}
+                        {% set input_label = scene.options[0] + ":" %}
+                        {% set input_pattern = "[0-9]{3}" %}
+                        {% set input_maxlength = "3" %}
+                        {% set input_mode = "numeric" %}
+                        {% set input_title = "Enter exactly 3 digits." %}
+                    {% elif scene.__class__.__name__ == 'EscapePod' %}
+                        {% set needs_text_input = true %}
+                        {% set input_label = scene.options[0] + ":" %}
+                        {% set input_pattern = "[1-3]" %} {# Adjust range if needed #}
+                        {% set input_maxlength = "1" %}
+                        {% set input_mode = "numeric" %}
+                        {% set input_title = "Enter a pod number (1-3)." %} {# Adjust range if needed #}
+                    {% elif scene.__class__.__name__ == 'Death' %}
+                        {% set needs_text_input = true %}
+                        {% set input_label = "Play again? (Y/N):" %}
+                        {% set input_pattern = "[YyNn]" %}
+                        {% set input_maxlength = "1" %}
+                        {% set input_mode = "text" %}
+                        {% set input_title = "Enter Y or N." %}
+                    {% endif %}
+
+                    {# --- Render either text input or buttons --- #}
+                    {% if needs_text_input %}
+                        <label for="action_input">{{ input_label }}</label>
+                        <input id="action_input"
+                                type="text"
+                                name="action"
+                                pattern="{{ input_pattern }}"
+                                maxlength="{{ input_maxlength }}"
+                                inputmode="{{ input_mode }}"
+                                title="{{ input_title }}"
+                                autofocus
+                                required>
+                        <button type="submit">Submit</button>
+                    {% else %}
+                        {# Render buttons for other actions like CentralCorridor, TheBridge #}
+                        {% for option in scene.options %}
+                            <button type="submit" name="action" value="{{ option }}">{{ option }}</button>
+                        {% endfor %}
+                    {% endif %}
+                </form>
+            </div>
+        {% else %}
+            {# Handle scenes with no options, like Finished #}
+            {% if scene.__class__.__name__ == 'Finished' %}
+                <p style="text-align: center;"><a href="{{ url_for('index') }}">Play Again?</a></p> {# Center the link #}
+            {% else %}
+                <p style="text-align: center;">No further actions possible from here.</p>
+            {% endif %}
+        {% endif %} {# This closes the {% if scene.options %} block #}
+    </div> {# End of game-container #}
+{% endblock %}

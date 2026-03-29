@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Gothons From Planet Percal #25{% endblock %}
+{% block content %}
+    <h1>Gothons From Planet Percal #25</h1>
+    <p>Are you ready to face the Gothons?</p>
+    <button onclick="startGame()">Start Game in New Window</button>
+
+    <script>
+        function startGame() {
+            // Opens your game's /game route in a new tab/window
+            window.open('/game', '_blank');
+        }
+    </script>
+{% endblock %}

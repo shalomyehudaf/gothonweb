@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Victory!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #1a1a2e; /* A neutral background for the whole page */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .flashes {
+            list-style-type: none;
+            padding: 0;
+            margin-bottom: 20px;
+        }
+        .flashes li {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            background-color: #e7f3fe; /* Light blue for info */
+            border: 1px solid #cce5ff;
+            color: #0c5460;
+        }
+        .victory-page {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #ffd700, #ffec80); /* Gold gradient */
+            border: 3px solid #daa520; /* Darker gold border */
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(218, 165, 32, 0.5);
+            color: #333;
+            max-width: 600px; /* Constrain width for better readability */
+            width: 100%;
+        }
+        .victory-page h1 {
+            color: #b8860b; /* DarkGoldenRod */
+            font-size: 3em;
+            font-family: Orbitron, sans-serif;
+            text-shadow: 2px 2px 4px #ffffff;
+            margin-bottom: 20px;
+        }
+        .victory-page p {
+            font-size: 1.3em;
+            line-height: 1.7;
+            margin-bottom: 15px;
+        }
+        .victory-image img {
+            max-width: 200px;
+            margin: 20px auto;
+            display: block;
+        }
+        .action-form {
+            margin-top: 30px;
+        }
+        .action-button {
+            background-color: #4CAF50; /* Green */
+            border: none;
+            color: white;
+            padding: 12px 28px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 1.1em;
+            margin: 10px 5px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .action-button:hover {
+            background-color: #45a049; /* Darker green */
+            transform: translateY(-2px);
+        }
+        .action-button:active {
+            transform: translateY(1px);
+        }
+    </style>
+</head>
+<body>
+    <div class="scene-container victory-page">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <ul class="flashes">
+                {% for message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <h1>CONGRATULATIONS!</h1>
+
+        {% for line in scene.description.splitlines() %}
+            {% if loop.index == 1 %} {# Skip the first line if already used in H1 or style differently #}
+                {# <p class="victory-main-message">{{ line | safe }}</p> #}
+            {% elif line.strip() %} {# Only render non-empty lines #}
+                <p>{{ line | safe }}</p>
+            {% endif %}
+        {% endfor %}
+        <div class="victory-image">
+            <!-- You could add a celebratory image here! -->
+            <!-- <img src="{{ url_for('static', filename='images/victory_trophy.png') }}" alt="Victory!"> -->
+        </div>
+
+        {% if scene.options %}
+            <form action="{{ url_for('game') }}" method="post" class="action-form">
+                <p>What would you like to do next?</p>
+                {% for option_text in scene.options %}
+                    <button type="submit" name="action" value="{{ option_text }}" class="action-button">{{ option_text }}</button>
+                {% endfor %}
+            </form>
+        {% endif %}
+    </div>
+</body>
+</html>

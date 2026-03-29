@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{config.APP_NAME if config else "Gothons From Planet Percal #25"}}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+    <div class="container">
+      {% block top_nav %}
+            <nav style="margin-bottom: 20px; text-align: right;">
+                 <a href="{{ url_for('index') }}">Home</a>
+                 {# Check if game is in progress and not in an end state #}
+                 {#% if session.current_scene_name and DEATH and VICTORY and FINISHED and session.current_scene_name not in [DEATH, VICTORY, FINISHED] %#}
+                     <!--a href="{{ url_for('game') }}">Resume Game</a-->
+                 {#% endif %#}
+            </nav>
+        {% endblock %}
+
+        {% block header %}
+            <h1>{% block page_title %}{% endblock %}</h1>
+        {% endblock %}
+
+        {% block content %}
+            <p>This is the default content. Override this block in child templates.</p>
+        {% endblock %}
+
+        {% block footer %}
+            <footer>
+                {# For 'now().year', ensure datetime is passed to template context, e.g., via @app.context_processor #}
+                <p>&copy; {% block copyright_year %}{{ now.year if now else '2024' }}{% endblock %} {{ config.APP_NAME if config else "Gothon Game" }}.
+                {% if config and config.DEBUG %}
+                    <span style="color: #f1c40f; font-weight: bold;">Debug Mode: ON</span>
+                {% endif %}
+                </p>
+            </footer>
+        {% endblock %}  
+    </div>
+    <audio id = "bgmusic" autoplay loop>
+        <source src="{{ url_for('static', filename='bgmusic.mp3') }}" type="audio/mpeg">
+    </audio>
+    <script>
+        var audio = document.getElementById("bgmusic");
+        audio.volume = 0.1; // Set volume to 10% (adjust as needed)
+    </script>
+</body>
+</html>
